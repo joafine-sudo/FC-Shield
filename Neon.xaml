@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Neon: deep violet-black with glowing cyan and magenta -->
+    <SolidColorBrush x:Key="BgApp"          Color="#080511"/>
+    <SolidColorBrush x:Key="BgSidebar"      Color="#0C0819"/>
+    <SolidColorBrush x:Key="BgCard"         Color="#120C24"/>
+    <SolidColorBrush x:Key="BgSubtle"       Color="#1A1233"/>
+    <SolidColorBrush x:Key="BgHover"        Color="#251A47"/>
+    <SolidColorBrush x:Key="BgNavActive"    Color="#1B1240"/>
+
+    <SolidColorBrush x:Key="Accent"         Color="#00E5FF"/>
+    <SolidColorBrush x:Key="AccentHover"    Color="#6BF0FF"/>
+    <SolidColorBrush x:Key="AccentSoft"     Color="#0B2A38"/>
+    <SolidColorBrush x:Key="Accent2"        Color="#FF2BD6"/>
+
+    <SolidColorBrush x:Key="TextPrimary"    Color="#F4F0FF"/>
+    <SolidColorBrush x:Key="TextSecondary"  Color="#9A90C4"/>
+    <SolidColorBrush x:Key="TextOnAccent"   Color="#031318"/>
+    <SolidColorBrush x:Key="TextOnAccent2"  Color="#1A0014"/>
+
+    <SolidColorBrush x:Key="BorderSoft"     Color="#2B2050"/>
+    <SolidColorBrush x:Key="BorderStrong"   Color="#4A3A86"/>
+
+    <SolidColorBrush x:Key="StatusOk"        Color="#39FF88"/>
+    <SolidColorBrush x:Key="OkSoft"          Color="#0C2A1C"/>
+    <SolidColorBrush x:Key="StatusDanger"    Color="#FF3B6B"/>
+    <SolidColorBrush x:Key="DangerSoft"      Color="#34101E"/>
+    <SolidColorBrush x:Key="DangerBorder"    Color="#6B1D36"/>
+    <SolidColorBrush x:Key="StatusWarn"      Color="#FFB020"/>
+    <SolidColorBrush x:Key="WarnSoft"        Color="#33250A"/>
+
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#221245" Offset="0"/>
+        <GradientStop Color="#120C24" Offset="0.7"/>
+    </LinearGradientBrush>
+
+    <DropShadowEffect x:Key="CardEffect"       Color="#00E5FF" Opacity="0.10" BlurRadius="20" ShadowDepth="0"/>
+    <DropShadowEffect x:Key="ButtonGlow"       Color="#00E5FF" Opacity="0.55" BlurRadius="16" ShadowDepth="0"/>
+    <DropShadowEffect x:Key="RingGlowOk"       Color="#39FF88" Opacity="0.60" BlurRadius="24" ShadowDepth="0"/>
+    <DropShadowEffect x:Key="RingGlowDanger"   Color="#FF3B6B" Opacity="0.60" BlurRadius="24" ShadowDepth="0"/>
+
+</ResourceDictionary>

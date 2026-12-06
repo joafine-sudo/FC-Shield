@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FCShield</AssemblyName>
+    <RootNamespace>FCShield</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>icon\icon.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>FC Cloud</Authors>
+    <Product>FC Shield Antivirus</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- No external NuGet packages required: everything uses built-in .NET APIs
+         (HttpClient, System.Text.Json, System.Security.Cryptography). -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Window / taskbar icon (relative path, works on any PC) -->
+    <Resource Include="icon\icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- API keys are packed INSIDE the exe, so users never need the apikeys folder. -->
+    <EmbeddedResource Include="apikeys\*.txt" LogicalName="apikeys.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
