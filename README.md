@@ -31,9 +31,11 @@ a line to `ThemeManager.Catalog`. The card on the Themes page is created automat
 
 ## Features
 
-- **File Scanner** — computes a file's SHA-256 hash and checks it against **VirusTotal**
-  and **MalwareBazaar**, **YARAify** and **ThreatFox**.
-  The file itself is never uploaded.
+- **File Scanner** — computes a file's SHA-256 hash and checks it against **70+ antivirus engines**
+  (VirusTotal, including paid commercial engines) plus **MalwareBazaar**, **YARAify** and **ThreatFox**
+  (abuse.ch): about **80 detection sources** in total. The file itself is never uploaded.
+- **Clean up** — frees disk space by removing junk you choose: temporary files, Recycle Bin, Windows Update cache, Delivery Optimization files, thumbnails, error reports, memory dumps, DirectX shader cache, Microsoft Store cache, browser cache, Discord/Spotify/Teams cache, and (optional) hiberfil.sys and Windows.old. Shows the free disk space now and after cleaning. Files in use are skipped.
+- **Real-time protection** — always on; it cannot be disabled. New files in Downloads are checked automatically.
 - **URL Checker** — checks any link against **URLhaus** and **VirusTotal**.
 - **WHOIS lookup** — enter a domain or an IP address to see the registrar, when the domain was
   registered / last updated / expires, its name servers and DNSSEC (for IPs: network name, range and
@@ -128,6 +130,7 @@ FCShield/
 └── Services/
     ├── ApiKeyStore.cs        # reads the keys embedded in the exe
     ├── ThemeManager.cs       # theme palettes, switches/saves themes
+    ├── CleanupService.cs     # Clean up (temp files + Recycle Bin)
     ├── WhoisService.cs       # WHOIS (RDAP)
     ├── AbuseChServices.cs    # YARAify and ThreatFox
     ├── VirusTotalService.cs

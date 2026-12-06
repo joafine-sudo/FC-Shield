@@ -71,6 +71,10 @@ namespace FCShield
                 return;
             }
 
+            // Must be registered before any notification is shown, so Windows can route a
+            // "Keep it" / "Remove it" click on a real-time protection notification back here.
+            ToastNotifier.Start();
+
             // Load the saved theme BEFORE the main window is created (base.OnStartup opens it).
             try
             {

@@ -9,46 +9,51 @@
         FontFamily="Segoe UI Variable Text, Segoe UI">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="248"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition x:Name="ColSidebar" Width="248"/>
+            <ColumnDefinition x:Name="ColContent" Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ================= SIDEBAR ================= -->
-        <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderSoft}" BorderThickness="0,0,1,0">
+        <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderSoft}" BorderThickness="0,0,1,0">
             <DockPanel LastChildFill="True">
 
                 <!-- Logo -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="24,26,20,18">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource Accent}"
-                            Effect="{DynamicResource ButtonGlow}" Margin="0,0,12,0">
-                        <Path Data="{StaticResource IconShield}" Fill="{DynamicResource TextOnAccent}" Width="19" Height="19" Stretch="Uniform"/>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
+                    <Image Source="icon/icon.ico" Width="38" Height="38" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Tag="lbl" VerticalAlignment="Center">
                         <TextBlock Text="FC Shield" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                         <TextBlock Text="Security suite" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </StackPanel>
 
+                    <!-- Protection status pill -->
+                <Border Tag="lbl" DockPanel.Dock="Top" Margin="20,0,20,14" Padding="12,8" CornerRadius="10" Background="{DynamicResource OkSoft}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="DotSidebar" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtSidebarProtection" Text="Protection: On" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- Bottom quick links -->
-                <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,18">
+                <StackPanel x:Name="SidebarLinks" DockPanel.Dock="Bottom" Margin="12,0,12,18">
                     <Border Height="1" Background="{DynamicResource BorderSoft}" Margin="8,0,8,10"/>
 
                     <Button Style="{StaticResource LinkItem}" Click="BtnDiscord_Click">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconChat}" Style="{StaticResource Icon}"/>
-                            <TextBlock Text="Discord" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            <Path Data="{StaticResource IconDiscord}" Style="{StaticResource Icon}"/>
+                            <TextBlock Text="Discord" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource LinkItem}" Click="BtnWebsite_Click">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconWeb}" Style="{StaticResource Icon}"/>
-                            <TextBlock Text="FC Cloud website" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="FC Cloud website" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource LinkItem}" Click="BtnDonate_Click" Foreground="{DynamicResource StatusDanger}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconHeart}" Style="{StaticResource Icon}"/>
-                            <TextBlock Text="Support us" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Donate" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -56,57 +61,64 @@
                 <!-- Navigation -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Protection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="26,10,0,6"/>
+                        <TextBlock Tag="lbl" Text="Protection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="26,10,0,6"/>
 
                         <RadioButton x:Name="NavHome" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Home" IsChecked="True" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconHome}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="Dashboard" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Dashboard" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavScanner" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Scanner" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconDocument}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="File scanner" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="File scanner" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavUrl" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Url" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconLink}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="URL checker" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="URL checker" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavWhois" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Whois" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconPin}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="WHOIS lookup" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="WHOIS lookup" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavBlocker" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Blocker" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconBlock}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="Site blocker" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Site blocker" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
-                        <TextBlock Text="App" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="26,18,0,6"/>
+                        <RadioButton x:Name="NavCleanup" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Cleanup" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconTrash}" Style="{StaticResource Icon}" Width="18" Height="18"/>
+                                <TextBlock Text="Clean up" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <TextBlock Tag="lbl" Text="App" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="26,18,0,6"/>
 
                         <RadioButton x:Name="NavTips" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Tips" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconLightbulb}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="Security tips" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Security tips" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavThemes" GroupName="Nav" Style="{StaticResource NavItem}" Tag="Themes" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconPalette}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="Themes" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Themes" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavItem}" Tag="About" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconInfo}" Style="{StaticResource Icon}" Width="18" Height="18"/>
-                                <TextBlock Text="About" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="About" Tag="lbl" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -115,7 +127,8 @@
         </Border>
 
         <!-- ================= CONTENT ================= -->
-        <Grid Grid.Column="1" Margin="36,30,36,30">
+        <DockPanel x:Name="ContentHost" Grid.Column="1" Margin="36,30,36,30">
+        <Grid x:Name="ContentGrid">
 
             <!-- === DASHBOARD === -->
             <ScrollViewer x:Name="PanelHome" VerticalScrollBarVisibility="Auto" Visibility="Visible">
@@ -129,39 +142,122 @@
                     <Border Style="{StaticResource Card}" Background="{DynamicResource HeroBrush}" Padding="32" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Grid Width="136" Height="136" Margin="0,0,34,0">
-                                <Ellipse x:Name="HomeRing" Width="136" Height="136" StrokeThickness="5"/>
-                                <Ellipse x:Name="HomeRingFill" Width="126" Height="126"/>
-                                <Path x:Name="HomeShieldIcon" Data="{StaticResource IconShield}" Width="56" Height="56" Stretch="Uniform"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Border x:Name="HomeBadge" Width="36" Height="36" CornerRadius="18"
-                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2">
-                                    <Path x:Name="HomeBadgeIcon" Fill="{DynamicResource TextOnAccent}" Width="17" Height="17" Stretch="Uniform"/>
-                                </Border>
-                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtHomeStatus" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock x:Name="TxtHomeSubtitle" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,22" TextWrapping="Wrap" MaxWidth="480"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                        <Path Data="{StaticResource IconShield}" Fill="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="File protection" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock x:Name="TxtRowRealtime" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                    <Ellipse x:Name="DotRowRealtime" Grid.Column="2" Width="9" Height="9" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                        <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Clean up" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock x:Name="TxtRowCleanup" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                    <Ellipse x:Name="DotRowCleanup" Grid.Column="2" Width="9" Height="9" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                        <Path Data="{StaticResource IconBlock}" Fill="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Web protection" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock x:Name="TxtRowWeb" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                    <Ellipse x:Name="DotRowWeb" Grid.Column="2" Width="9" Height="9" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                        <Path Data="{StaticResource IconSearch}" Fill="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Detection engines" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock x:Name="TxtRowEngines" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                    <Ellipse x:Name="DotRowEngines" Grid.Column="2" Width="9" Height="9" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtHomeStatus" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                                <TextBlock x:Name="TxtHomeSubtitle" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,22" TextWrapping="Wrap" MaxWidth="520"/>
-                                <StackPanel Orientation="Horizontal">
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                     <Button Style="{StaticResource PrimaryButton}" Click="HomeGoScanner_Click" Margin="0,0,12,0">
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource IconDocument}" Style="{StaticResource Icon}"/>
                                             <TextBlock Text="Scan a file" Margin="10,0,0,0"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Style="{StaticResource OutlineButton}" Click="HomeGoUrl_Click">
+                                    <Button Style="{StaticResource OutlineButton}" Click="HomeGoUrl_Click" Margin="0,0,12,0">
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource IconLink}" Style="{StaticResource Icon}"/>
                                             <TextBlock Text="Check a link" Margin="10,0,0,0"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button Style="{StaticResource OutlineButton}" Click="HomeGoCleanup_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconTrash}" Style="{StaticResource Icon}"/>
+                                            <TextBlock Text="Clean up" Margin="10,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </StackPanel>
+
+                            <!-- Big round "Check now" button -->
+                            <Grid Grid.Column="1" Width="190" Height="190" Margin="36,0,0,0" VerticalAlignment="Center">
+                                <Ellipse x:Name="HomeRing" Width="190" Height="190" StrokeThickness="6"/>
+                                <Ellipse x:Name="HomeRingFill" Width="176" Height="176"/>
+                                <Button x:Name="BtnCheckNow" Click="BtnCheckNow_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="176" Height="176">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="b" CornerRadius="88" Background="Transparent">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel>
+                                        <Path x:Name="HomeShieldIcon" Data="{StaticResource IconShield}" Width="50" Height="50" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtCheckNow" Text="Check now" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Border x:Name="HomeBadge" Width="38" Height="38" CornerRadius="19" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,10" IsHitTestVisible="False">
+                                    <Path x:Name="HomeBadgeIcon" Fill="{DynamicResource TextOnAccent}" Width="18" Height="18" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
                         </Grid>
                     </Border>
 
@@ -212,6 +308,50 @@
                         </Border>
                     </Grid>
 
+                    <!-- Real-time protection -->
+                    <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                <Path Data="{StaticResource IconFolder}" Fill="{DynamicResource Accent}" Width="20" Height="20" Stretch="Uniform"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Real-time protection" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <Ellipse x:Name="DotRealtime" Width="8" Height="8" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtRealtimeStatus" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="2" CornerRadius="8" Padding="12,5" Background="{DynamicResource OkSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="Always on" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusOk}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Detection engines -->
+                    <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoft}" Margin="0,0,14,0">
+                                <Path Data="{StaticResource IconShield}" Fill="{DynamicResource Accent}" Width="20" Height="20" Stretch="Uniform"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="70+ antivirus engines · about 80 detection sources" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="Every file is checked through VirusTotal's 70+ antivirus engines (including paid, commercial ones) plus abuse.ch: MalwareBazaar, YARAify, ThreatFox and URLhaus."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
                     <!-- Sources + activity -->
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -223,7 +363,7 @@
                         <Border Grid.Column="0" Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="Protection sources" Style="{StaticResource CardTitle}"/>
-                                <TextBlock Text="Threat-intelligence sources used to check your files and links." Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,2,0,14"/>
+                                <TextBlock Text="Sources behind the 70+ antivirus engines that check your files and links." Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,2,0,14"/>
 
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
@@ -365,7 +505,7 @@
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,20">
                     <TextBlock Text="File scanner" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="FC Shield checks the file's SHA-256 hash against VirusTotal and MalwareBazaar, and YARAify and ThreatFox (abuse.ch). The file itself is never uploaded."
+                    <TextBlock Text="FC Shield checks the file's SHA-256 hash against 70+ antivirus engines (VirusTotal, including paid ones) and abuse.ch (MalwareBazaar, YARAify, ThreatFox): about 80 detection sources in total. The file itself is never uploaded."
                                Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
 
@@ -647,6 +787,105 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- === CLEAN UP === -->
+            <ScrollViewer x:Name="PanelCleanup" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="0,0,6,0">
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="Clean up" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Free disk space by removing temporary files, the Recycle Bin and other junk that Windows and your apps leave behind." Style="{StaticResource PageSubtitle}"/>
+                    </StackPanel>
+
+                    <!-- Disk space -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtDiskTitle" Text="Disk space" Style="{StaticResource CardTitle}"/>
+                            <Border Height="16" CornerRadius="8" Background="{DynamicResource BgSubtle}" ClipToBounds="True" Margin="0,14,0,10">
+                                <Grid x:Name="DiskBar">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="ColDiskUsed" Width="0*"/>
+                                        <ColumnDefinition x:Name="ColDiskJunk" Width="0*"/>
+                                        <ColumnDefinition x:Name="ColDiskFree" Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{DynamicResource Accent}"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource StatusWarn}"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource Accent}"/>
+                                <TextBlock Text="In use" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,18,0"/>
+                                <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource StatusWarn}"/>
+                                <TextBlock Text="Selected to clean" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="Free now" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                <TextBlock x:Name="TxtDiskFree" Text="–" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="Free after cleaning" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                <TextBlock x:Name="TxtDiskAfter" Text="–" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource StatusOk}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="You will gain" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                <TextBlock x:Name="TxtDiskGain" Text="–" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource StatusOk}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="Total size" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                <TextBlock x:Name="TxtDiskTotal" Text="–" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- What to clean -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="What to clean" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Tick what you want to remove. Everything here is safe junk: documents, passwords and settings are never touched."
+                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,14"/>
+                            <StackPanel x:Name="CleanCategories"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Actions -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnCleanNow" Style="{StaticResource PrimaryButton}" Click="BtnCleanNow_Click" Margin="0,0,12,0" IsEnabled="False">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconTrash}" Style="{StaticResource Icon}"/>
+                                        <TextBlock Text="Clean now" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnCleanScan" Style="{StaticResource OutlineButton}" Click="BtnCleanScan_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconRefresh}" Style="{StaticResource Icon}"/>
+                                        <TextBlock Text="Scan again" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <Border x:Name="CleanBar" Height="4" CornerRadius="2" Background="{DynamicResource BgSubtle}" ClipToBounds="True" Margin="0,16,0,0" Visibility="Collapsed">
+                                <Border Width="180" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Accent}">
+                                    <Border.RenderTransform><TranslateTransform x:Name="CleanBarSlider" X="-180"/></Border.RenderTransform>
+                                    <Border.Triggers>
+                                        <EventTrigger RoutedEvent="Border.Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetName="CleanBarSlider" Storyboard.TargetProperty="X" From="-180" To="1000" Duration="0:0:1.5"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Border.Triggers>
+                                </Border>
+                            </Border>
+                            <StackPanel x:Name="CleanResultPanel" Margin="0,16,0,0"/>
+                            <TextBlock Text="Files that are being used by a program are skipped. Deleted files can't be restored."
+                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
             <!-- === ABOUT === -->
             <Grid x:Name="PanelAbout" Visibility="Collapsed">
                 <Grid.RowDefinitions>
@@ -660,12 +899,12 @@
                     <StackPanel>
                         <TextBlock Text="FC Shield Antivirus v1.0" Style="{StaticResource CardTitle}" FontSize="18"/>
                         <TextBlock Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,22" TextWrapping="Wrap" MaxWidth="660"
-                            Text="A lightweight companion security tool that cross-checks files and links against public threat-intelligence feeds (VirusTotal, MalwareBazaar, URLhaus), checks them with YARAify and ThreatFox (abuse.ch), looks up WHOIS data for any website, and lets you block dangerous or unwanted websites on this PC."/>
+                            Text="A lightweight companion security tool that cross-checks files and links against 70+ antivirus engines through VirusTotal (including paid, commercial engines) and abuse.ch feeds (MalwareBazaar, URLhaus, YARAify, ThreatFox), about 80 detection sources in total,, looks up WHOIS data for any website, and lets you block dangerous or unwanted websites on this PC."/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
                             <Button Style="{StaticResource PrimaryButton}" Click="BtnDiscord_Click" Margin="0,0,10,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconChat}" Style="{StaticResource Icon}" Width="15" Height="15"/>
+                                    <Path Data="{StaticResource IconDiscord}" Style="{StaticResource Icon}" Width="16" Height="16"/>
                                     <TextBlock Text="Join our Discord" Margin="9,0,0,0"/>
                                 </StackPanel>
                             </Button>
@@ -695,5 +934,6 @@
             </Grid>
 
         </Grid>
+        </DockPanel>
     </Grid>
 </Window>

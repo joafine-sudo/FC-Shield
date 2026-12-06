@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Windows.Threading;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -34,6 +35,12 @@ namespace FCShield
         // API keys are built into the app (see Services/ApiKeyStore.cs); users never see or edit them.
         private ApiKeyStore _keys = ApiKeyStore.Load();
 
+        // Watches folders (Downloads by default) and auto-checks new files as they appear.
+        private readonly RealtimeProtectionService _realtime;
+
+        // Checks GitHub for a newer FCShield.exe and can install it in place.
+        private readonly UpdateService _updater = new();
+
         private readonly ObservableCollection<string> _blockedSites = new();
         private readonly ObservableCollection<ActivityItem> _activity = new();
 
@@ -66,8 +73,31 @@ namespace FCShield
             SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
             ThemeManager.ThemeChanged += () => ThemeManager.ApplyTitleBar(this);
 
+            _realtime = new RealtimeProtectionService(_virusTotal, _malwareBazaar, _yaraify, _threatFox, _keys);
+            _realtime.FileChecked += Realtime_FileChecked;
+            ToastNotifier.Responded += ToastNotifier_Responded;
+            Closed += (_, _) =>
+            {
+                _realtime.Dispose();
+                ToastNotifier.Responded -= ToastNotifier_Responded;
+            };
+            // Real-time protection cannot be turned off: it always starts with the app, and if it
+            // ever stops (e.g. the watched folder was unavailable) it is restarted automatically.
+            _realtime.Start();
+            UpdateRealtimeUi();
+            var guard = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            guard.Tick += (_, _) =>
+            {
+                if (!_realtime.IsRunning) _realtime.Start();
+                UpdateRealtimeUi();
+            };
+            guard.Start();
+
             _ready = true;
             ShowPanel("Home");
+            _ = BackgroundCleanupScanAsync();
+
+            _ = CheckForUpdatesAsync();
         }
 
         // ============================= NAVIGATION =============================
@@ -81,6 +111,7 @@ namespace FCShield
             "Blocker" => NavBlocker,
             "Tips"    => NavTips,
             "Themes"  => NavThemes,
+            "Cleanup" => NavCleanup,
             _         => NavAbout
         };
 
@@ -100,24 +131,26 @@ namespace FCShield
 
         private void ShowPanel(string tag)
         {
-            UIElement[] panels = { PanelHome, PanelScanner, PanelUrl, PanelWhois, PanelBlocker, PanelTips, PanelThemes, PanelAbout };
+            UIElement[] panels = { PanelHome, PanelScanner, PanelUrl, PanelWhois, PanelBlocker, PanelTips, PanelThemes, PanelCleanup, PanelAbout };
             foreach (var p in panels) p.Visibility = Visibility.Collapsed;
 
             switch (tag)
             {
-                case "Home":    PanelHome.Visibility    = Visibility.Visible; UpdateHomeDashboard(); break;
+                case "Home":    PanelHome.Visibility    = Visibility.Visible; UpdateHomeDashboard(); RefreshHomeRows(); break;
                 case "Scanner": PanelScanner.Visibility = Visibility.Visible; break;
                 case "Url":     PanelUrl.Visibility     = Visibility.Visible; break;
                 case "Whois":   PanelWhois.Visibility   = Visibility.Visible; break;
                 case "Blocker": PanelBlocker.Visibility = Visibility.Visible; LoadBlockedSites(); break;
                 case "Tips":    PanelTips.Visibility    = Visibility.Visible; break;
                 case "Themes":  PanelThemes.Visibility  = Visibility.Visible; break;
+                case "Cleanup": PanelCleanup.Visibility = Visibility.Visible; _ = ScanCleanupAsync(); break;
                 default:        PanelAbout.Visibility   = Visibility.Visible; break;
             }
         }
 
         private void HomeGoScanner_Click(object sender, RoutedEventArgs e) => NavigateTo("Scanner");
         private void HomeGoUrl_Click(object sender, RoutedEventArgs e) => NavigateTo("Url");
+        private void HomeGoCleanup_Click(object sender, RoutedEventArgs e) => NavigateTo("Cleanup");
 
         // ============================= THEMES =============================
 
@@ -224,6 +257,220 @@ namespace FCShield
             ThemeManager.Apply((AppTheme)((RadioButton)sender).Tag);
         }
 
+        // ============================= CLEAN UP =============================
+
+        private CleanupScan? _cleanup;
+        private bool _cleanScanning;
+        private readonly Dictionary<string, bool> _cleanSelected = new();
+
+        private bool IsCleanSelected(CleanupCategory c) => _cleanSelected.TryGetValue(c.Id, out var v) ? v : c.Recommended;
+        private List<string> SelectedCleanIds() => CleanupService.Categories.Where(IsCleanSelected).Select(c => c.Id).ToList();
+
+        private async Task ScanCleanupAsync()
+        {
+            if (_cleanScanning) return;
+            _cleanScanning = true;
+            BtnCleanScan.IsEnabled = false;
+            BtnCleanNow.IsEnabled = false;
+            CleanBar.Visibility = Visibility.Visible;
+            try
+            {
+                _cleanup = await Task.Run(CleanupService.Scan);
+                RenderCleanupRows(_cleanup);
+                RefreshHomeRows();
+            }
+            catch (Exception ex)
+            {
+                CleanResultPanel.Children.Clear();
+                AddBanner(CleanResultPanel, $"Could not scan: {ex.Message}", "Warning");
+            }
+            finally
+            {
+                _cleanScanning = false;
+                BtnCleanScan.IsEnabled = true;
+                CleanBar.Visibility = Visibility.Collapsed;
+                UpdateCleanupSummary();
+            }
+        }
+
+        /// <summary>Builds one row per cleanup category (checkbox, name, description, size).</summary>
+        private void RenderCleanupRows(CleanupScan scan)
+        {
+            CleanCategories.Children.Clear();
+            foreach (var item in scan.Items)
+            {
+                var cat = item.Category;
+
+                var row = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 8) };
+                row.SetResourceReference(Border.BackgroundProperty, "BgSubtle");
+
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var text = new StackPanel();
+                text.Children.Add(MakeText(cat.Name, "TextPrimary", 13.5, FontWeights.SemiBold));
+                var desc = MakeText(cat.Description, "TextSecondary", 12);
+                desc.Margin = new Thickness(0, 2, 0, 0);
+                text.Children.Add(desc);
+                if (cat.Warning != null)
+                {
+                    var warn = MakeText(cat.Warning, "StatusWarn", 12);
+                    warn.Margin = new Thickness(0, 4, 0, 0);
+                    text.Children.Add(warn);
+                }
+
+                var box = new CheckBox
+                {
+                    Style = (Style)FindResource("CleanCheck"),
+                    IsChecked = IsCleanSelected(cat),
+                    Content = text
+                };
+                box.Click += (_, _) =>
+                {
+                    _cleanSelected[cat.Id] = box.IsChecked == true;
+                    UpdateCleanupSummary();
+                };
+                grid.Children.Add(box);
+
+                var size = MakeText(item.Bytes > 0 ? CleanupService.Format(item.Bytes) : "Nothing found",
+                    item.Bytes > 0 ? "TextPrimary" : "TextSecondary", 13, item.Bytes > 0 ? FontWeights.Bold : null);
+                size.Margin = new Thickness(16, 0, 0, 0);
+                size.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(size, 1);
+                grid.Children.Add(size);
+
+                row.Child = grid;
+                CleanCategories.Children.Add(row);
+            }
+            UpdateCleanupSummary();
+        }
+
+        /// <summary>Updates the disk bar and the numbers for whatever is ticked right now.</summary>
+        private void UpdateCleanupSummary()
+        {
+            if (_cleanup is not { } scan) return;
+
+            long selected = scan.BytesOf(SelectedCleanIds());
+            var d = scan.Disk;
+            long used = Math.Max(0, d.Total - d.Free);
+            long junk = Math.Min(selected, used);
+
+            ColDiskUsed.Width = new GridLength(used - junk, GridUnitType.Star);
+            ColDiskJunk.Width = new GridLength(junk, GridUnitType.Star);
+            ColDiskFree.Width = new GridLength(Math.Max(1, d.Free), GridUnitType.Star);
+
+            TxtDiskTitle.Text = $"Disk space ({d.Name})";
+            TxtDiskFree.Text = CleanupService.Format(d.Free);
+            TxtDiskAfter.Text = CleanupService.Format(d.Free + selected);
+            TxtDiskGain.Text = selected > 0 ? "+" + CleanupService.Format(selected) : "Nothing selected";
+            TxtDiskTotal.Text = CleanupService.Format(d.Total);
+
+            BtnCleanNow.IsEnabled = selected > 0 && !_cleanScanning;
+        }
+
+        private async void BtnCleanScan_Click(object sender, RoutedEventArgs e)
+        {
+            CleanResultPanel.Children.Clear();
+            await ScanCleanupAsync();
+        }
+
+        private async void BtnCleanNow_Click(object sender, RoutedEventArgs e)
+        {
+            if (_cleanup is null) return;
+            var ids = SelectedCleanIds();
+            var chosen = _cleanup.Items.Where(i => ids.Contains(i.Category.Id) && i.Bytes > 0).ToList();
+            if (chosen.Count == 0) return;
+
+            string list = string.Join("\n", chosen.Select(i => $"•  {i.Category.Name} ({CleanupService.Format(i.Bytes)})"));
+            string warnings = string.Concat(chosen.Where(i => i.Category.Warning != null).Select(i => $"\n\n{i.Category.Name}: {i.Category.Warning}"));
+
+            var ask = MessageBox.Show(
+                $"FC Shield will permanently delete:\n\n{list}{warnings}\n\nThis can't be undone. Continue?",
+                "Clean up", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (ask != MessageBoxResult.Yes) return;
+
+            BtnCleanNow.IsEnabled = false;
+            BtnCleanScan.IsEnabled = false;
+            CleanBar.Visibility = Visibility.Visible;
+            CleanResultPanel.Children.Clear();
+
+            try
+            {
+                var result = await Task.Run(() => CleanupService.Clean(ids));
+                string text = $"Done! {CleanupService.Format(result.Freed)} freed.";
+                if (result.Skipped > 0) text += $" {result.Skipped:N0} file(s) in use were skipped.";
+                AddBanner(CleanResultPanel, text, "Clean");
+                foreach (var note in result.Notes) AddStatusLine(CleanResultPanel, note, "TextSecondary");
+
+                _activity.Insert(0, new ActivityItem("Clean up", $"Freed {CleanupService.Format(result.Freed)} · {DateTime.Now:HH:mm}", "Cleaned", "Clean"));
+                while (_activity.Count > 6) _activity.RemoveAt(_activity.Count - 1);
+                UpdateHomeDashboard();
+            }
+            catch (Exception ex)
+            {
+                AddBanner(CleanResultPanel, $"Clean up failed: {ex.Message}", "Warning");
+            }
+
+            await ScanCleanupAsync();
+        }
+
+        // ============================= HOME: CHECK NOW =============================
+
+        private async Task BackgroundCleanupScanAsync()
+        {
+            try
+            {
+                _cleanup = await Task.Run(CleanupService.Scan);
+                RefreshHomeRows();
+            }
+            catch { }
+        }
+
+        /// <summary>Quick security check: re-measures the junk files and refreshes the status list.</summary>
+        private async void BtnCheckNow_Click(object sender, RoutedEventArgs e)
+        {
+            BtnCheckNow.IsEnabled = false;
+            TxtCheckNow.Text = "Checking...";
+            try
+            {
+                _cleanup = await Task.Run(CleanupService.Scan);
+                _lastScanTime = DateTime.Now;
+                _activity.Insert(0, new ActivityItem("Security check", $"Quick check · {_lastScanTime:HH:mm}", "Done", "Clean"));
+                while (_activity.Count > 6) _activity.RemoveAt(_activity.Count - 1);
+            }
+            catch { }
+            finally
+            {
+                BtnCheckNow.IsEnabled = true;
+                TxtCheckNow.Text = "Check now";
+            }
+            UpdateHomeDashboard();
+            RefreshHomeRows();
+        }
+
+        private void RefreshHomeRows()
+        {
+            bool rt = _realtime.IsRunning;
+            SetSourceStatus(DotRowRealtime, TxtRowRealtime, rt, "Real-time protection is on", "Starting...");
+
+            if (_cleanup is { } c)
+            {
+                long junk = c.RecommendedBytes;
+                SetSourceStatus(DotRowCleanup, TxtRowCleanup, junk < (1L << 30),
+                    junk == 0 ? "Nothing to clean" : $"{CleanupService.Format(junk)} can be cleaned",
+                    $"{CleanupService.Format(junk)} can be cleaned");
+            }
+            else
+                SetSourceStatus(DotRowCleanup, TxtRowCleanup, false, "", "Checking...");
+
+            SetSourceStatus(DotRowWeb, TxtRowWeb, true,
+                _blockedSites.Count == 0 ? "No websites blocked" : $"{_blockedSites.Count} website(s) blocked");
+
+            bool keys = !string.IsNullOrEmpty(_keys.VirusTotal) && !string.IsNullOrEmpty(_keys.AbuseCh);
+            SetSourceStatus(DotRowEngines, TxtRowEngines, keys, "70+ antivirus engines ready", "API key missing");
+        }
+
         // ============================= EXTERNAL LINKS =============================
 
         private void BtnDiscord_Click(object sender, RoutedEventArgs e) => OpenUrl(DiscordUrl);
@@ -298,7 +545,7 @@ namespace FCShield
 
                 ScanResultsPanel.Children.Clear();
                 AddHashLine(ScanResultsPanel, hash);
-                AddStatusLine(ScanResultsPanel, "Querying VirusTotal, MalwareBazaar, YARAify and ThreatFox...", "TextSecondary");
+                AddStatusLine(ScanResultsPanel, "Checking 70+ antivirus engines (VirusTotal) plus MalwareBazaar, YARAify and ThreatFox...", "TextSecondary");
 
                 var vtTask = _virusTotal.CheckFileHashAsync(hash, _keys.VirusTotal);
                 var mbTask = _malwareBazaar.CheckHashAsync(hash, _keys.MalwareBazaar);
@@ -622,7 +869,7 @@ namespace FCShield
                 Add("IP range", info.NetRange);
                 Add("Network type", info.NetType);
                 Add("Organization", info.NetOrg);
-                Add("Country", info.NetCountry);
+                Add("Location", info.NetCountry);
                 Add("Registered", FormatDate(info.Registered));
                 Add("Last updated", FormatDate(info.Updated));
                 AddInfoCard(panel, "Network registration (WHOIS)", rows);
@@ -781,6 +1028,80 @@ namespace FCShield
             if (days < 0) return $"expired {Plural(-days, "day")} ago";
             if (days == 0) return "expires today";
             return "in " + Plural(days, "day");
+        }
+
+        // ============================= REAL-TIME PROTECTION =============================
+
+        private void UpdateRealtimeUi()
+        {
+            bool on = _realtime.IsRunning;
+
+            TxtRealtimeStatus.Text = on
+                ? "Always on · watching " + string.Join(", ", _realtime.WatchedFolders.Select(Path.GetFileName)) + " for new files"
+                : "Starting… FC Shield keeps retrying until the folders can be watched";
+
+            DotRealtime.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, on ? "StatusOk" : "StatusWarn");
+            DotSidebar.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, on ? "StatusOk" : "StatusWarn");
+            TxtSidebarProtection.Text = on ? "Protection: On" : "Protection: Starting";
+        }
+
+        /// <summary>Raised by RealtimeProtectionService on a background thread for every file it checks.</summary>
+        private void Realtime_FileChecked(object? sender, RealtimeCheckResult result)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                ResultRow[] rows = { result.VirusTotal, result.MalwareBazaar, result.Yaraify, result.ThreatFox };
+                RegisterScanCompleted("Real-time protection", result.FileName, rows);
+
+                if (result.IsMalicious) ToastNotifier.ShowThreatDetected(result.FilePath);
+            });
+        }
+
+        /// <summary>Raised by ToastNotifier on a background thread when the user taps "Keep it"
+        /// or "Remove it" on a threat notification.</summary>
+        private void ToastNotifier_Responded(string action, string filePath)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (action != ToastNotifier.RemoveAction) return; // "Keep it": leave the file alone.
+
+                try
+                {
+                    _realtime.Quarantine(filePath);
+                    _activity.Insert(0, new ActivityItem(Path.GetFileName(filePath), "Removed to quarantine", "Quarantined", "Threat"));
+                    while (_activity.Count > 6) _activity.RemoveAt(_activity.Count - 1);
+                    UpdateHomeDashboard();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Could not remove the file:\n{ex.Message}", "FC Shield", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            });
+        }
+
+        // ============================= AUTO-UPDATE =============================
+
+        private async Task CheckForUpdatesAsync()
+        {
+            var update = await _updater.CheckForUpdateAsync();
+            if (update == null) return;
+
+            var choice = MessageBox.Show(
+                "A new version of FC Shield is available on GitHub.\n\nUpdate now? FC Shield will close and reopen automatically.",
+                "FC Shield update available",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+
+            if (choice != MessageBoxResult.Yes) return;
+
+            try
+            {
+                await _updater.ApplyUpdateAsync(update);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not install the update:\n{ex.Message}", "FC Shield", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         // ============================= WEBSITE BLOCKER =============================
